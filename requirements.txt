@@ -1,0 +1,30 @@
+# Frontend
+streamlit
+
+# Data Processing
+numpy
+pandas
+
+# Machine Learning
+scikit-learn
+
+# Face Recognition
+dlib-bin
+git+https://github.com/ageitgey/face_recognition_models
+setuptools<70.0.0
+
+# Database
+supabase
+
+# Authentication
+bcrypt
+
+# QR Code Generation
+segno
+
+# Image Processing
+pillow
+
+# Voice Recognition
+# librosa
+# resemblyzer
