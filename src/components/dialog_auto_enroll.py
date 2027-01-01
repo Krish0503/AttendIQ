@@ -1,6 +1,7 @@
 from html import escape
 
 import streamlit as st
+
 from src.components.dialog_enroll import enrollment_error
 from src.database.config import supabase
 from src.database.db import DATABASE_ERRORS, enroll_student_to_subject

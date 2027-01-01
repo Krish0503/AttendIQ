@@ -1,38 +1,44 @@
 # AttendIQ
 
-AttendIQ lets a teacher take attendance from classroom photos or a spoken roll call. Students sign in with a photo, join a subject by code or link, and see their attendance history. The teacher reviews the proposed marks before anything is saved.
+Teachers can take attendance from classroom photos or a spoken roll call, review the proposed marks, and save a class record. Students sign in with a photo, join subjects by code or QR invitation, and track their attendance.
 
-![AttendIQ landing page with illustrative face recognition and attendance previews](docs/landing.webp)
+![AttendIQ landing page with a sample face match and class roster](docs/landing.webp)
 
-**Scope** — A portfolio project for a supervised demonstration with consenting participants and an isolated database. Face matching has no liveness check. Voice matching assumes one speaker at a time. Keep real student records out of this demo.
+[Local setup](#local-setup) · [Community Cloud](#streamlit-community-cloud) · [Database schema](database/schema.sql) · [Tests](tests/test_attendance.py)
 
-[Interview walkthrough](docs/interview.md) · [Database setup](database/schema.sql) · [Regression tests](tests/test_attendance.py)
+## How it works
 
-## How it fits together
-
-| Layer | Implementation |
+| Step | Implementation |
 | --- | --- |
-| Landing page | HTML, CSS, JavaScript and React, bundled by Vite. The start links navigate to a separate Streamlit app. All preview records are fictional. |
-| Application | Python and Streamlit render the teacher and student screens. Session state holds the active account, subject and pending review. |
-| Enrollment | A teacher creates a subject and shares a code, an invitation URL or a Segno QR code. Students confirm an invitation before enrollment. |
-| Face matching | Pillow normalizes images. Dlib finds faces and extracts 128 numbers per face. A linear scikit-learn SVM proposes an identity when multiple profiles exist. A distance check rejects weak matches. |
-| Voice matching | librosa decodes 16 kHz mono audio and splits it at pauses. WebRTC voice detection and Resemblyzer on PyTorch produce speaker vectors. The app compares them with enrolled profiles. |
-| Persistence | Supabase Postgres stores five related tables. bcrypt hashes teacher passwords. pandas groups a teacher’s attendance rows into class records. |
+| Open the app | The [React landing page](landing-page/src/main.jsx) links to a [Streamlit app](app.py) with separate teacher and student portals. |
+| Create a class | Teachers register with a bcrypt-hashed password, create a subject and share a code or a Segno QR invitation. Students confirm enrollment. |
+| Match faces | [Dlib](src/pipelines/face_pipeline.py) produces a 128-dimensional vector per face. A linear SVM proposes an identity, and a distance check rejects weak matches. A single profile uses distance alone. |
+| Match voices | The [voice pipeline](src/pipelines/voice_pipeline.py) uses librosa and WebRTC to isolate speech. Resemblyzer on PyTorch compares 256-dimensional speaker vectors against the subject roster. |
+| Review and save | The teacher checks the results and confirms or discards them. The app rechecks enrollment before saving. Supabase stores one row per student and class, and pandas groups rows into class history. |
 
-## Run locally
+## Local setup
 
-Use Python 3.12, Node.js 22 and a separate Supabase project for the demo. The model packages are large. Allow time for installation and the first recognition request.
+Use **Python 3.12** for the app and **Node.js 22** for the optional landing page.
 
-1. In a **new, empty** Supabase project, execute [database/schema.sql](database/schema.sql) once. It creates tables and constraints and denies direct anonymous and authenticated client access. It deliberately fails if the tables already exist.
-2. Copy [.streamlit/secrets.toml.example](.streamlit/secrets.toml.example) to `.streamlit/secrets.toml`. Set `SUPABASE_URL` and `SUPABASE_KEY` to the project URL and a **server-only secret key**. Alternatively, set both as environment variables. The app also supports the original local `streamlit/secrets.toml` location. Never commit either credentials file.
-3. Install the Python environment. On Windows, use PowerShell from the repository root. The native WebRTC package needs MSVC C++ Build Tools or MinGW-w64 GCC on PATH.
+### 1. Configure Supabase
+
+Run [database/schema.sql](database/schema.sql) once in a **new, empty** Supabase project. The schema restricts direct browser access. Copy the [secrets template](.streamlit/secrets.toml.example) to `.streamlit/secrets.toml` and set `SUPABASE_URL` and `SUPABASE_KEY`. You can also supply both as environment variables.
+
+Keep the [server-only key](https://supabase.com/docs/guides/getting-started/api-keys) in the Python environment. Never commit it or expose it in a Vite variable.
+
+### 2. Install and test
+
+**Windows PowerShell** requires MSVC C++ Build Tools or MinGW-w64 GCC on PATH for WebRTC.
 
 ```powershell
 .\setup-windows.ps1
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-On Linux x86-64, use a Python 3.12 environment with a C compiler, Python headers, libsndfile and libgomp. The requirements select CPU-only PyTorch automatically for this Linux target.
+<details>
+<summary>Linux x86-64</summary>
+
+Install a C compiler, Python headers, libsndfile and libgomp. The requirements select CPU-only PyTorch on this platform.
 
 ```sh
 python3.12 -m venv .venv
@@ -43,7 +49,13 @@ python -m pip check
 python -m unittest discover -s tests -v
 ```
 
-4. Start the two local servers from the repository root.
+</details>
+
+### 3. Start the app
+
+For Streamlit alone, activate the virtual environment and run `python -m streamlit run app.py` from the repository root. Open [the app](http://127.0.0.1:8501/).
+
+To run both the landing page and Streamlit, use the local launcher from the repository root.
 
 ```sh
 cd landing-page
@@ -51,43 +63,35 @@ npm ci
 npm start
 ```
 
-Open [the landing page](http://127.0.0.1:5173/) and select **Start AI Attendance**. The launcher starts or reuses [Streamlit](http://127.0.0.1:8501/). The Python app can also run independently with `python -m streamlit run app.py` from the repository root in the activated environment.
+Open [the landing page](http://127.0.0.1:5173/) and select **Start AI Attendance**. The launcher reuses an existing Streamlit server. Ctrl+C stops the processes the launcher started.
 
-## Deploy on Streamlit Community Cloud
+## Streamlit Community Cloud
 
-The Python app runs directly from the repository root. Community Cloud installs the Python packages from `requirements.txt` and Linux packages from `packages.txt`. The React landing page is a separate static site and is optional.
+1. In [Community Cloud](https://share.streamlit.io/), choose **Create app** and select `Krish0503/AttenIQ`, branch `main`, entry point `app.py`. If you forked the project, select your own repository.
+2. In **Advanced settings**, select Python 3.12 and add the two Supabase values to [Secrets](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management).
+3. Select **Deploy**, check the logs, and verify app visibility. Keep the demo private when enrolling participants. Test both portals in separate browser sessions.
 
-1. Prepare an isolated Supabase demo project as described above. Keep the app private for an interview, since it accepts face and voice enrollment.
-2. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/), select **Create app**, and choose **Yup, I have an app**. Connect the GitHub account that has access to this repository.
-3. Select repository `Krish0503/AttenIQ`, branch `main`, and main file `app.py`. On a fork, select your own repository.
-4. Under **Advanced settings**, select **Python 3.12**. Copy the two entries from the [secrets template](.streamlit/secrets.toml.example) into **Secrets** and replace the placeholders there. Use a [server-only key](https://supabase.com/docs/guides/getting-started/api-keys) for the new demo schema. Never paste credentials into GitHub or the React configuration.
-5. Save the settings, select **Deploy**, then verify the app visibility in sharing settings. Check the build logs and open each portal. Test a class invitation in a second browser session, both attendance paths, discard, confirm and history with consenting participants.
-6. To connect the separate landing page, set `VITE_APP_URL` to the actual HTTPS address assigned by Streamlit. In `landing-page`, run `npm ci` followed by `npm run build:deploy`. Publish only `dist/`. [Vite client variables](https://vite.dev/guide/env-and-mode) are visible to visitors.
+[Deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) · [Python packages](requirements.txt) · [Linux packages](packages.txt)
 
-See the official [deployment steps](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [secrets guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management). If the first recognition request is slow, allow time for the pretrained model to load. Rehearse on the hosted instance before the interview.
+<details>
+<summary>Optional React landing page</summary>
 
-## Data and reliability
+Run the following commands from `landing-page/` after `npm ci`.
 
-- The application writes face and optional voice embeddings, names and attendance records to Postgres. Its database writes exclude raw photos and recordings. Embeddings are sensitive biometric data.
-- The server accepts up to eight classroom photos per analysis, with a 20 MB upload limit per file and a 24 megapixel image limit. It scales classroom images to fit within 1920 × 1920 before recognition.
-- Recordings are limited to three minutes. If a student has no usable voice profile, use photos for that class. Silence, undecodable input, or a session with no matches cannot create an all-absent record.
-- A partial match can still miss a student. Review the whole roster and discard incorrect results. There is no manual override or automatic speaker separation.
-- Each confirmed review uses one UTC timestamp. The save path rechecks membership and compares any existing rows for that session before retrying. A fresh schema enforces uniqueness for each student, subject and timestamp.
-- Automated tests run without database credentials and mock external writes. They test application behavior, not recognition accuracy in unfamiliar classrooms.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Run only the Vite development server. |
+| `npm run build` | Create a local production build. |
+| `npm run preview` | Preview that build on port 5173 after stopping the development server. |
+| `npm run build:deploy` | Validate the hosted app URL and build the static site. |
 
-## Repository map
+For a separate static deployment, set `VITE_APP_URL` to the hosted Streamlit HTTPS URL in `.env.local` or the static host’s build settings. Publish only `dist/`. The landing page uses fictional sample records and requests no camera or microphone access.
 
-```text
-app.py                    Streamlit entry point and role routing
-src/screens/              Teacher and student workflows
-src/components/           Dialogs, sharing, review and reusable UI
-src/pipelines/            Face and voice processing
-src/database/             Server-side configuration and queries
-src/ui/                   Shared Streamlit styling
-database/schema.sql       Fresh Supabase database bootstrap
-landing-page/             React site and local launcher
-tests/                    Isolated unit and Streamlit regression tests
-docs/interview.md         Demo sequence, design decisions and limitations
-```
+</details>
 
-Author — Krish
+## Limits and privacy
+
+- Use an isolated demo database and consenting participants. Facial and voice embeddings are sensitive. The app stores embeddings in Postgres and keeps raw photos and recordings out of database writes. Face sign-in has no liveness check.
+- Upload up to eight photos per analysis, each up to 20 MB and 24 megapixels. Classroom images are resized to fit within 1920 × 1920.
+- Record one speaker at a time for up to three minutes. Use photos if any student lacks a voice profile. Silence, unreadable audio and sessions with no matches cannot produce an all-absent record.
+- Partial matches can miss students. Review the whole roster and discard incorrect results. The automated tests cover application behavior with isolated data. Recognition accuracy in a real classroom requires separate evaluation.

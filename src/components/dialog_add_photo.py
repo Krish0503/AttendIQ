@@ -1,6 +1,5 @@
-from PIL import Image, ImageOps
-
 import streamlit as st
+from PIL import Image, ImageOps
 
 
 def _load_photo(source):

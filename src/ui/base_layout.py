@@ -1,3 +1,5 @@
+from datetime import date
+
 import streamlit as st
 
 
@@ -432,3 +434,7 @@ def metrics(*items):
     with st.container(key="dashboard_metrics"):
         for column, (label, count) in zip(st.columns(len(items)), items):
             column.metric(label, count)
+
+
+def footer():
+    st.html(f'<div class="iq-footer">© {date.today().year} AttendIQ</div>')

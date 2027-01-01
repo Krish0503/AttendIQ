@@ -10,6 +10,3 @@ showErrorDetails = "none"
 
 [server]
 maxUploadSize = 20
-
-[secrets]
-files = ["~/.streamlit/secrets.toml", "streamlit/secrets.toml", ".streamlit/secrets.toml"]

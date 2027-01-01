@@ -1,9 +1,9 @@
 import logging
 
+import streamlit as st
 from httpx import HTTPError
 from postgrest.exceptions import APIError
 
-import streamlit as st
 from src.screens.home_screen import home_screen
 
 

@@ -1,8 +1,8 @@
 from datetime import UTC, datetime
 
 import pandas as pd
-
 import streamlit as st
+
 from src.database.db import DATABASE_ERRORS, create_attendance, get_roster
 
 

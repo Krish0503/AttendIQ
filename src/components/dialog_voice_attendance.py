@@ -1,6 +1,6 @@
 import numpy as np
-
 import streamlit as st
+
 from src.components.dialog_attendance_results import (
     prepare_review,
     show_attendance_result,

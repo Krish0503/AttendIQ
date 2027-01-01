@@ -1,12 +1,11 @@
 from urllib.parse import urlsplit
 
 import numpy as np
+import streamlit as st
 from PIL import Image
 from streamlit.errors import StreamlitAPIException
 
-import streamlit as st
 from src.components.dialog_enroll import enroll_dialog
-from src.components.footer import footer_dashboard
 from src.components.header import account_header, role_icon, sign_in_header
 from src.components.subject_card import subject_card
 from src.database.db import (
@@ -25,6 +24,7 @@ from src.pipelines.face_pipeline import (
 from src.pipelines.voice_pipeline import RecordingError, get_voice_embedding
 from src.ui.base_layout import (
     empty_state,
+    footer,
     metrics,
     style_background_dashboard,
     style_base_layout,
@@ -143,7 +143,7 @@ def student_dashboard():
                     stats=[("", "Classes", stats["total"]), ("", "Attended", stats["attended"])],
                     footer_callback=unenroll_button,
                 )
-    footer_dashboard()
+    footer()
 
 
 def student_screen():
@@ -269,4 +269,4 @@ def student_screen():
                     else:
                         st.warning("Enter your full name to continue.")
 
-    footer_dashboard()
+    footer()

@@ -1,9 +1,8 @@
 import os
 
+import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 from supabase import SupabaseException, create_client
-
-import streamlit as st
 
 
 def _connect():

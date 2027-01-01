@@ -1,40 +1,36 @@
-# Virtual environments
+# Python environments and generated files
 .venv/
 venv/
 env/
-
-# Python cache
 __pycache__/
 *.py[cod]
-*.pyo
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
 
-# Environment variables
+# React / Vite
+node_modules/
+landing-page/dist/
+
+# Local settings and secrets
+.local/
 .env
 .env.*
 !.env.example
+secrets.toml
 
-# Streamlit secrets
-.streamlit/secrets.toml
-
-# IDE configuration
+# Editors, operating systems and logs
 .vscode/
 .idea/
-
-# Operating system files
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
 
-# Machine learning model files
+# Local models and private student data
 *.pkl
 *.joblib
-
-# Private student data
 data/
 uploads/
 recordings/
 face_embeddings/
-# Legacy local Streamlit credentials
-streamlit/secrets.toml

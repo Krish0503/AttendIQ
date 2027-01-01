@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 
 import librosa
 import numpy as np
-
 import streamlit as st
 
 # Resemblyzer 0.1.4's bundled pretrained.pt, verified against the wheel manifest.

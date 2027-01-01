@@ -4,9 +4,8 @@ from ipaddress import ip_address
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
 import segno
-from streamlit.net_util import get_internal_ip
-
 import streamlit as st
+from streamlit.net_util import get_internal_ip
 
 
 def _invite_url(subject_code):

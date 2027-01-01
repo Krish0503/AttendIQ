@@ -1,6 +1,7 @@
 from urllib.parse import parse_qs, urlsplit
 
 import streamlit as st
+
 from src.database.config import supabase
 from src.database.db import DATABASE_ERRORS, enroll_student_to_subject
 

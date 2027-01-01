@@ -145,10 +145,6 @@ def header_home():
     """)
 
 
-def header_dashboard():
-    st.html(_BRAND)
-
-
 def sign_in_header():
     _top_bar()
     if st.button("Back to portals", key="loginbackbtn", type="tertiary",
@@ -161,7 +157,7 @@ def sign_in_header():
 
 
 def account_header(role, name):
-    header_dashboard()
+    st.html(_BRAND)
     st.html(f"""
         <div class="iq-account">
             <div class="iq-avatar">{escape(str(name)[:1].upper())}</div>
