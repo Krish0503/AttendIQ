@@ -1,0 +1,15 @@
+[theme]
+base = "light"
+primaryColor = "#5146df"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#eef2fa"
+textColor = "#172541"
+
+[client]
+showErrorDetails = "none"
+
+[server]
+maxUploadSize = 20
+
+[secrets]
+files = ["~/.streamlit/secrets.toml", "streamlit/secrets.toml", ".streamlit/secrets.toml"]

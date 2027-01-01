@@ -36,3 +36,5 @@ data/
 uploads/
 recordings/
 face_embeddings/
+# Legacy local Streamlit credentials
+streamlit/secrets.toml
